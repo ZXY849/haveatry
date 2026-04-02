@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沉没守望者 - 文本对话游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #1a1a2e;
+            color: #e6e6e6;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .game-container {
+            background-color: #16213e;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            min-height: 80vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #0f3460;
+        }
+        
+        .header h1 {
+            color: #4cc9f0;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(76, 201, 240, 0.3);
+        }
+        
+        .header p {
+            color: #a9a9a9;
+            font-size: 0.9em;
+        }
+        
+        .scene-container {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: rgba(15, 52, 96, 0.3);
+            border-radius: 8px;
+            border-left: 4px solid #4cc9f0;
+        }
+        
+        .scene-title {
+            color: #4cc9f0;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .dialogue {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+        
+        .character-name {
+            color: #f72585;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .dialogue-text {
+            color: #e6e6e6;
+            padding-left: 10px;
+        }
+        
+        .narration {
+            color: #a9a9a9;
+            font-style: italic;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: 5px;
+            border-left: 3px solid #4361ee;
+        }
+        
+        .options-container {
+            margin-top: 20px;
+        }
+        
+        .option {
+            background-color: #0f3460;
+            color: #e6e6e6;
+            border: 2px solid #4361ee;
+            border-radius: 5px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .option:hover {
+            background-color: #4361ee;
+            transform: translateX(5px);
+        }
+        
+        .option:active {
+            transform: scale(0.98);
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: rgba(15, 52, 96, 0.5);
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            color: #4cc9f0;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .stat-label {
+            color: #a9a9a9;
+            font-size: 0.8em;
+        }
+        
+        .ending-container {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(15, 52, 96, 0.7);
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #4cc9f0;
+        }
+        
+        .ending-title {
+            color: #f72585;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        
+        .ending-text {
+            color: #e6e6e6;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+        
+        .restart-btn {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            background-color: #3a56d4;
+            transform: scale(1.05);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .memory-fragment {
+            color: #7209b7;
+            font-style: italic;
+            margin: 10px 0;
+            padding: 8px;
+            background-color: rgba(114, 9, 183, 0.1);
+            border-left: 3px solid #7209b7;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .game-container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>沉没守望者</h1>
+            <p>文本对话游戏 - 你的选择将决定地球的命运</p>
+        </div>
+        
+        <div id="game-content">
+            <!-- 游戏内容将通过JavaScript动态生成 -->
+        </div>
+        
+        <div id="ending-screen" class="hidden">
+            <!-- 结局画面 -->
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            currentScene: 'chapter1',
+            katherineAffection: 50,
+            lenaAffection: 30,
+            ianTrust: 0,
+            memoryFragments: 0,
+            choices: []
+        };
+
+        // 游戏场景数据
+        const scenes = {
+            chapter1: {
+                title: "第一章：沉没的日常",
+                content: [
+                    { type: 'narration', text: "低矮的天花板，透过窗户射入的柔和阳光。房间内摆放着简单的家具，床边倚靠着一副陈旧的机械义足。收音机持续播放着早间新闻。" },
+                    { type: 'dialogue', character: "夏生", text: "……哈啊……哈啊……又做那个梦了。" },
+                    { type: 'narration', text: "突然，右腿传来剧烈的幻肢痛" },
+                    { type: 'dialogue', character: "夏生", text: "呃啊——！！？" },
+                    { type: 'narration', text: "在床上挣扎片刻，疼痛逐渐消退" },
+                    { type: 'dialogue', character: "夏生", text: "……不知不觉睡着了么……" },
+                    { type: 'narration', text: "清脆的削苹果声响起" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "醒了？你刚才做噩梦咯。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "虽然你平时看着就挺凶的，不过起床时就更过分了啊。胆小的孩子估计被你瞪一眼就要哭出来了。" }
+                ],
+                options: [
+                    { text: "从噩梦中醒来发现房间里有其他人，而且还擅自把我的早饭吃了，脸色当然不会好看。", next: 'chapter1_response1', affection: { katherine: 5 } },
+                    { text: "你又来了……这次又是什么事？", next: 'chapter1_response2', affection: { katherine: 0 } },
+                    { text: "今天天气怎么样？", next: 'chapter1_response3', affection: { katherine: -5 } }
+                ]
+            },
+            
+            chapter1_response1: {
+                title: "第一章：沉没的日常",
+                content: [
+                    { type: 'dialogue', character: "夏生", text: "从噩梦中醒来发现房间里有其他人，而且还擅自把我的早饭吃了，脸色当然不会好看。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "别这么小气嘛。我这不是给你带了新的吗？在桌上。" },
+                    { type: 'narration', text: "夏生看向桌子，确实有一个纸袋" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "不过你刚才的样子真吓人。又梦到那时候了？" },
+                    { type: 'narration', text: "收音机广播响起" },
+                    { type: 'narration', text: "……作为引导人类未来的希望之光而早早立项的火箭发射计划，依然遭到市民们的坚决反对……" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "这次总能成功发射了吧。" }
+                ],
+                options: [
+                    { text: "……会的。必须成功。", next: 'chapter2', affection: { katherine: 10 } },
+                    { text: "谁知道呢。反正和我们这种底层居民没什么关系。", next: 'chapter2_alt', affection: { katherine: -10 } },
+                    { text: "如果失败了……人类就真的没有未来了。", next: 'chapter2_deep', affection: { katherine: 5 } }
+                ]
+            },
+            
+            chapter2: {
+                title: "第二章：意外的访客",
+                content: [
+                    { type: 'dialogue', character: "夏生", text: "……会的。必须成功。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "呵，那就最好咯。要是有放烟花的闲工夫，还不如给我们这些平头百姓的生活想想办法。" },
+                    { type: 'dialogue', character: "夏生", text: "就算现在得过且过，问题终究还是会爆发。必须开创新的未来。" },
+                    { type: 'dialogue', character: "夏生", text: "……唉，跟你说这些也没用。" },
+                    { type: 'narration', text: "此时，门外传来声音" },
+                    { type: 'dialogue', character: "莉娜", text: "上、上午好——" },
+                    { type: 'narration', text: "敲门声响起" }
+                ],
+                options: [
+                    { text: "（对凯瑟琳）你去开门。", next: 'chapter2_door1', affection: { katherine: -5, lena: 0 } },
+                    { text: "（自己起身去开门）来了。", next: 'chapter2_door2', affection: { katherine: 0, lena: 5 } },
+                    { text: "（警惕地）谁？", next: 'chapter2_door3', affection: { katherine: 0, lena: -5 } }
+                ]
+            },
+            
+            chapter2_door2: {
+                title: "第二章：意外的访客",
+                content: [
+                    { type: 'dialogue', character: "夏生", text: "（起身，义足发出轻微的机械声）来了。" },
+                    { type: 'narration', text: "打开门，门外站着一位穿着整洁制服的年轻女性，看起来有些紧张" },
+                    { type: 'dialogue', character: "莉娜", text: "上、上午好！我是社区服务中心的莉娜。请问是夏生先生吗？" },
+                    { type: 'dialogue', character: "夏生", text: "（警惕地）是的。有什么事？" },
+                    { type: 'dialogue', character: "莉娜", text: "（递上一份文件）这是关于下周火箭发射期间的安全疏散通知。您所在的区域被列为'可能受影响区域'，建议在发射当天前往指定的避难所。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "（从夏生身后探头）又来了啊。上次发射失败的时候也这么说，结果什么事都没有。" },
+                    { type: 'dialogue', character: "莉娜", text: "（认真地说）这次不一样！是'希望之光'计划的最终阶段。成功的话……（声音变小）可能会改变一切。" }
+                ],
+                options: [
+                    { text: "（接过文件）我知道了。会考虑的。", next: 'chapter3', affection: { lena: 5 } },
+                    { text: "（冷淡地）改变什么？海洋会退去吗？陆地会回来吗？", next: 'chapter3_cynical', affection: { lena: -10 } },
+                    { text: "（突然问）你相信这个计划能成功吗？", next: 'chapter3_question', affection: { lena: 10 } }
+                ]
+            },
+            
+            chapter3: {
+                title: "第三章：深海的记忆",
+                content: [
+                    { type: 'narration', text: "几天后，夏生和凯瑟琳执行潜水任务" },
+                    { type: 'narration', text: "场景：沉没的城市废墟，水下" },
+                    { type: 'dialogue', character: "凯瑟琳（通讯器）", text: "夏生，看到那个建筑了吗？以前好像是图书馆。" },
+                    { type: 'dialogue', character: "夏生（通讯器）", text: "嗯。不过大部分书籍应该早就腐烂了。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "不一定哦。有些特殊保存的……啊！" },
+                    { type: 'dialogue', character: "夏生", text: "怎么了？" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "这里有个人……不对，是雕像？" },
+                    { type: 'narration', text: "夏生游近，看到一尊被珊瑚覆盖的雕像，依稀能看出是一个张开双臂的人形" },
+                    { type: 'dialogue', character: "夏生", text: "（突然感到右腿传来幻肢痛）唔……" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "又痛了？我们先上去吧。" },
+                    { type: 'dialogue', character: "夏生", text: "（摇头）不……这个雕像，我好像在哪里见过。" },
+                    { type: 'memory', text: "记忆闪回——八年前，同样的姿势，但不是雕像，而是真实的人……" }
+                ],
+                options: [
+                    { text: "尝试触摸雕像", next: 'chapter3_memory1', memory: true },
+                    { text: "先返回水面，安全第一", next: 'chapter3_safe' },
+                    { text: "拍照记录，继续探索", next: 'chapter3_explore' }
+                ]
+            },
+            
+            chapter3_memory1: {
+                title: "第三章：深海的记忆 - 记忆碎片",
+                content: [
+                    { type: 'memory', text: "记忆碎片解锁：8年前的事故片段" },
+                    { type: 'dialogue', character: "年轻时的夏生", text: "老师，这个公式真的能改变海平面上升的速度吗？" },
+                    { type: 'dialogue', character: "中年男性（老师）", text: "理论上可以。但需要巨大的能量……（突然警报响起）" },
+                    { type: 'dialogue', character: "夏生", text: "怎么了？！" },
+                    { type: 'dialogue', character: "老师", text: "（看着监控屏幕）核心过载！必须手动关闭！" },
+                    { type: 'narration', text: "爆炸声，建筑物摇晃" },
+                    { type: 'dialogue', character: "夏生", text: "（被压在废墟下）老师！我的腿……动不了……" },
+                    { type: 'dialogue', character: "老师的声音", text: "（从远处传来）夏生！坚持住！我会救你——" },
+                    { type: 'narration', text: "记忆中断" },
+                    { type: 'dialogue', character: "夏生", text: "（回到现实，喘息）……是他。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "谁？你认识这个雕像？" },
+                    { type: 'dialogue', character: "夏生", text: "我的老师……'希望之光'计划的创始人之一。八年前在那次实验室事故中……" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "（沉默片刻）所以你现在这么执着于火箭计划，是因为他？" },
+                    { type: 'dialogue', character: "夏生", text: "（点头）他相信人类还有未来。我不能让他的信念白费。" }
+                ],
+                options: [
+                    { text: "继续探索雕像周围", next: 'chapter4', affection: { katherine: 15 } },
+                    { text: "返回水面，整理思绪", next: 'chapter4_alt' }
+                ]
+            },
+            
+            chapter4: {
+                title: "第四章：神秘人物'他'的出现",
+                content: [
+                    { type: 'narration', text: "火箭发射前三天" },
+                    { type: 'narration', text: "场景：夏生的公寓，夜晚" },
+                    { type: 'narration', text: "敲门声响起，不同于往常的节奏" },
+                    { type: 'dialogue', character: "夏生", text: "（打开门）谁……？" },
+                    { type: 'narration', text: "门外站着一位穿着破旧但眼神异常明亮的男子，约30岁" },
+                    { type: 'dialogue', character: "神秘男子", text: "夏生。我知道你。" },
+                    { type: 'dialogue', character: "夏生", text: "（警觉）我不认识你。" },
+                    { type: 'dialogue', character: "神秘男子", text: "但你认识我的父亲。八年前，他救了你的命，却没能救自己。" },
+                    { type: 'dialogue', character: "夏生", text: "（震惊）你是……老师的儿子？" },
+                    { type: 'dialogue', character: "伊恩", text: "我叫伊恩。我父亲临终前告诉我，如果有一天我遇到你，要告诉你一句话。" },
+                    { type: 'dialogue', character: "伊恩", text: "（直视夏生）'火箭不是答案。真正的拯救在地球本身。'" }
+                ],
+                options: [
+                    { text: "（激动地）什么意思？老师毕生的研究就是火箭计划！", next: 'chapter4_response1', trust: { ian: 5 } },
+                    { text: "（冷静地）进来再说。外面不安全。", next: 'chapter4_response2', trust: { ian: 10 } },
+                    { text: "（怀疑地）我怎么知道你说的是真的？", next: 'chapter4_response3', trust: { ian: -10 } }
+                ]
+            },
+            
+            chapter4_response2: {
+                title: "第四章：真相",
+                content: [
+                    { type: 'dialogue', character: "夏生", text: "（冷静地）进来再说。外面不安全。" },
+                    { type: 'narration', text: "伊恩进入房间，凯瑟琳也从卧室走出" },
+                    { type: 'dialogue', character: "伊恩", text: "我父亲后来发现，海平面上升不是自然现象。是某种……地外文明的影响。" },
+                    { type: 'dialogue', character: "夏生", text: "什么？" },
+                    { type: 'dialogue', character: "伊恩", text: "火箭计划表面上是寻找新家园，实际上是向那个文明发送信号。但父亲认为这是错误的——我们不应该逃离，而应该沟通。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "等等，你是说，有外星人让海洋上升？" },
+                    { type: 'dialogue', character: "伊恩", text: "不是故意的。更像是……他们的存在本身影响了地球的平衡。就像人类建造城市会改变气候一样。" },
+                    { type: 'dialogue', character: "伊恩", text: "火箭发射的信号，可能被解读为宣战。父亲想找到另一种方法，但实验室事故……" },
+                    { type: 'dialogue', character: "夏生", text: "（突然明白）那不是事故。是有人想阻止他。" },
+                    { type: 'dialogue', character: "伊恩", text: "（点头）而现在，那些人控制着火箭计划。三天后的发射，不是希望，可能是毁灭的开端。" }
+                ],
+                options: [
+                    { text: "我们必须阻止发射！", next: 'chapter5_action', affection: { katherine: 10 }, trust: { ian: 10 } },
+                    { text: "我需要证据。没有证据我无法相信你。", next: 'chapter5_evidence', trust: { ian: 5 } },
+                    { text: "这太疯狂了……我需要时间思考。", next: 'chapter5_think' }
+                ]
+            },
+            
+            chapter5_action: {
+                title: "第五章：最终倒计时",
+                content: [
+                    { type: 'dialogue', character: "夏生", text: "我们必须阻止发射！" },
+                    { type: 'narration', text: "火箭发射前一天" },
+                    { type: 'narration', text: "场景：城市边缘的观景台" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "所以，你要怎么做？阻止发射？" },
+                    { type: 'dialogue', character: "夏生", text: "（看着远处的发射架）伊恩给了我父亲的研究资料。里面有一种频率调制方法，可以把攻击信号改为友好信号。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "但你需要进入控制中心。那里戒备森严。" },
+                    { type: 'dialogue', character: "夏生", text: "（看向自己的义足）我有一个计划。但很危险。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "（微笑）什么时候不危险了？算我一个。" },
+                    { type: 'dialogue', character: "莉娜", text: "（突然出现）还、还有我！" },
+                    { type: 'dialogue', character: "夏生", text: "莉娜？你怎么……" },
+                    { type: 'dialogue', character: "莉娜", text: "（坚定地）我在服务中心看到了内部文件。他们知道风险，但还是决定发射。我不能……不能眼睁睁看着大家送死。" }
+                ],
+                options: [
+                    { text: "好，我们一起行动！", next: 'final_chapter', affection: { katherine: 15, lena: 15 } },
+                    { text: "不，这太危险了。你们不能参与。", next: 'final_chapter_alone', affection: { katherine: -20, lena: -10 } },
+                    { text: "我们需要更多人手和计划。", next: 'final_chapter_plan' }
+                ]
+            },
+            
+            final_chapter: {
+                title: "最终章：抉择时刻",
+                content: [
+                    { type: 'narration', text: "火箭发射当天" },
+                    { type: 'narration', text: "场景：航天控制中心外围" },
+                    { type: 'dialogue', character: "伊恩（通讯器）", text: "夏生，我已经潜入内部网络。但只能给你们争取15分钟。" },
+                    { type: 'dialogue', character: "夏生", text: "足够了。" },
+                    { type: 'dialogue', character: "凯瑟琳", text: "（检查装备）好了。老规矩，我掩护，你突破。" },
+                    { type: 'dialogue', character: "莉娜", text: "我、我会在通讯室保持联络畅通！" },
+                    { type: 'narration', text: "行动开始，突破层层安保……" },
+                    { type: 'narration', text: "关键时刻场景：主控制室" },
+                    { type: 'dialogue', character: "夏生", text: "（将数据接口插入义足的隐藏端口）父亲的加密算法……需要我的生物信号验证。" },
+                    { type: 'narration', text: "系统：验证通过。欢迎，继承者。" },
+                    { type: 'narration', text: "屏幕显示：\n- 选项1：按原计划发射（攻击性信号）\n- 选项2：启用友好协议（和平信号）\n- 选项3：中止发射" },
+                    { type: 'narration', text: "警报：检测到未授权访问！安全部队预计2分钟后到达！" }
+                ],
+                options: [
+                    { text: "选择选项2：启用友好协议（和平信号）", next: 'ending_a' },
+                    { text: "选择选项3：中止发射", next: 'ending_b' },
+                    { text: "选择选项1：按原计划发射", next: 'ending_c' }
+                ]
+            }
+        };
+
+        // 结局数据
+        const endings = {
+            ending_a: {
+                title: "结局A：希望的继承者",
+                condition: () => gameState.katherineAffection >= 60 && gameState.ianTrust >= 10,
+                text: "夏生坚定地选择了友好协议。火箭发射后数周，海洋上升速度开始减缓，天空中出现奇特的极光——地外文明的回应。夏生成为新成立的'地球对话计划'负责人，与凯瑟琳的关系进一步发展。\n\n地球没有沉没。人类学会了不再孤独地守望。在星空与海洋之间，我们找到了第三条路——不是逃离，也不是征服，而是共存。",
+                image: "🎇"
+            },
+            
+            ending_b: {
+                title: "结局B：孤独的守望者",
+                condition: () => true, // 默认结局
+                text: "夏生选择了中止发射，但被安全部队逮捕。火箭计划永久中止，夏生被视为破坏者，在监狱中度过余生。海洋继续上升，人类文明逐渐衰退。\n\n我选择了保险的道路。没有毁灭，但也没有未来。在牢房的铁窗后，我继续守望着——守望着人类最后的黄昏，守望着我亲手扼杀的可能性。'时间流逝吧，你是多么的残酷—'",
+                image: "🔒"
+            },
+            
+            ending_c: {
+                title: "结局C：牺牲的桥梁",
+                condition: () => gameState.memoryFragments >= 2,
+                text: "夏生发现了隐藏的融合协议选项。他选择将自己的意识作为桥梁，与信号一同发射。海洋开始逆转，陆地重新浮现。凯瑟琳在海岸边建立了一座纪念碑。\n\n我没有沉没。我成为了桥梁，成为了通道，成为了两个世界之间的第一个词语。我的身体消失了，但我的守望——永远继续。地球得救了，包括我在内。",
+                image: "🌉"
+            },
+            
+            ending_d: {
+                title: "结局D：平凡的日常",
+                condition: () => gameState.lenaAffection >= 50 && gameState.choices.filter(c => c.includes('safe') || c.includes('think')).length >= 3,
+                text: "夏生选择了什么都不做，等待安全部队到来。被释放后，火箭按原计划发射但信号未被回应。海洋继续缓慢上升，但生活还在继续。夏生和莉娜一起在社区服务中心工作。\n\n地球仍在沉没，但速度很慢，慢到我们可以假装一切正常。我找到了小小的幸福，在渐渐缩小的陆地上。也许这就是人类的韧性——在终将到来的结局面前，依然选择今天要好好活着。",
+                image: "🏠"
+            }
+        };
+
+        // DOM元素
+        const gameContent = document.getElementById('game-content');
+        const endingScreen = document.getElementById('ending-screen');
+
+        // 初始化游戏
+        function initGame() {
+            gameState.currentScene = 'chapter1';
+            gameState.katherineAffection = 50;
+            gameState.lenaAffection = 30;
+            gameState.ianTrust = 0;
+            gameState.memoryFragments = 0;
+            gameState.choices = [];
+            
+            endingScreen.classList.add('hidden');
+            gameContent.classList.remove('hidden');
+            
+            renderScene('chapter1');
+        }
+
+        // 渲染场景
+        function renderScene(sceneId) {
+            const scene = scenes[sceneId];
+            if (!scene) {
+                console.error(`场景 ${sceneId} 不存在`);
+                return;
+            }
+            
+            gameState.currentScene = sceneId;
+            
+            let html = `
+                <div class="scene-container">
+                    <div class="scene-title">${scene.title}</div>
+            `;
+            
+            // 渲染场景内容
+            scene.content.forEach(item => {
+                if (item.type === 'dialogue') {
+                    html += `
+                        <div class="dialogue">
+                            <div class="character-name">${item.character}</div>
+                            <div class="dialogue-text">${item.text}</div>
+                        </div>
+                    `;
+                } else if (item.type === 'narration') {
+                    html += `<div class="narration">${item.text}</div>`;
+                } else if (item.type === 'memory') {
+                    html += `<div class="memory-fragment">${item.text}</div>`;
+                }
+            });
+            
+            // 渲染选项
+            if (scene.options && scene.options.length > 0) {
+                html += `<div class="options-container">`;
+                scene.options.forEach((option, index) => {
+                    html += `
+                        <button class="option" onclick="selectOption('${sceneId}', ${index})">
+                            ${option.text}
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+            
+            // 渲染状态栏
+            html += `
+                <div class="stats-container">
+                    <div class="stat">
+                        <div class="stat-value">${gameState.katherineAffection}</div>
+                        <div class="stat-label">凯瑟琳好感</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${gameState.lenaAffection}</div>
+                        <div class="stat-label">莉娜好感</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${gameState.ianTrust}</div>
+                        <div class="stat-label">伊恩信任</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${gameState.memoryFragments}</div>
+                        <div class="stat-label">记忆碎片</div>
+                    </div>
+                </div>
+            `;
+            
+            gameContent.innerHTML = html;
+            
+            // 滚动到最新内容
+            gameContent.scrollTop = gameContent.scrollHeight;
+        }
+
+        // 选择选项
+        function selectOption(sceneId, optionIndex) {
+            const scene = scenes[sceneId];
+            const option = scene.options[optionIndex];
+            
+            // 记录选择
+            gameState.choices.push(`${sceneId}_option${optionIndex}`);
+            
+            // 更新好感度
+            if (option.affection) {
+                if (option.affection.katherine) {
+                    gameState.katherineAffection += option.affection.katherine;
+                    gameState.katherineAffection = Math.max(0, Math.min(100, gameState.katherineAffection));
+                }
+                if (option.affection.lena) {
+                    gameState.lenaAffection += option.affection.lena;
+                    gameState.lenaAffection = Math.max(0, Math.min(100, gameState.lenaAffection));
+                }
+            }
+            
+            // 更新信任度
+            if (option.trust && option.trust.ian) {
+                gameState.ianTrust += option.trust.ian;
+                gameState.ianTrust = Math.max(-100, Math.min(100, gameState.ianTrust));
+            }
+            
+            // 更新记忆碎片
+            if (option.memory) {
+                gameState.memoryFragments++;
+            }
+            
+            // 检查是否是结局
+            if (option.next && option.next.startsWith('ending_')) {
+                showEnding(option.next);
+            } else {
+                renderScene(option.next);
+            }
+        }
+
+        // 显示结局
+        function showEnding(endingId) {
+            const ending = endings[endingId];
+            
+            // 检查条件
+            let eligibleEndings = [];
+            for (const [id, end] of Object.entries(endings)) {
+                if (end.condition()) {
+                    eligibleEndings.push(id);
+                }
+            }
+            
+            // 如果当前结局不符合条件，选择第一个符合条件的结局
+            const finalEndingId = eligibleEndings.includes(endingId) ? endingId : 
+                                 (eligibleEndings.length > 0 ? eligibleEndings[0] : 'ending_b');
+            
+            const finalEnding = endings[finalEndingId];
+            
+            gameContent.classList.add('hidden');
+            endingScreen.classList.remove('hidden');
+            
+            endingScreen.innerHTML = `
+                <div class="ending-container">
+                    <div class="ending-title">${finalEnding.title} ${finalEnding.image}</div>
+                    <div class="ending-text">${finalEnding.text}</div>
+                    <div class="stats-container">
+                        <div class="stat">
+                            <div class="stat-value">${gameState.katherineAffection}</div>
+                            <div class="stat-label">凯瑟琳好感</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${gameState.lenaAffection}</div>
+                            <div class="stat-label">莉娜好感</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${gameState.ianTrust}</div>
+                            <div class="stat-label">伊恩信任</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${gameState.memoryFragments}/3</div>
+                            <div class="stat-label">记忆碎片</div>
+                        </div>
+                    </div>
+                    <button class="restart-btn" onclick="initGame()">重新开始游戏</button>
+                </div>
+            `;
+        }
+
+        // 将函数暴露给全局作用域
+        window.selectOption = selectOption;
+        window.initGame = initGame;
+
+        // 页面加载时初始化游戏
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
